@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Конструктор пластиковых окон</title>
+<meta name="claude:search" content="Конструктор пластиковых (ПВХ) окон. Можно задать размеры, створки, тип открывания и фрамугу, увидеть чертёж и скопировать заявку на расчёт.">
+<style>
+:root{color-scheme:light;--bg:#e9eef1;--card:#fff;--ink:#17262e;--mut:#5b6d76;--line:#c5d1d8;--acc:#0b6e8a;--glass:#bfe0ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10191e;--card:#19262d;--ink:#e6eef1;--mut:#9bb0ba;--line:#34474f;--acc:#53c0dc;--glass:#2c5866}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10191e;--card:#19262d;--ink:#e6eef1;--mut:#9bb0ba;--line:#34474f;--acc:#53c0dc;--glass:#2c5866}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+h1{grid-column:1/-1;margin:0;font-size:24px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+label{display:grid;gap:4px;margin-bottom:10px;color:var(--mut)}
+input,select{width:100%;font:inherit;padding:7px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+svg{width:100%;height:auto;max-height:60vh}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0}
+dt{color:var(--mut)}dd{margin:0;text-align:right}
+.sum{font-size:22px;font-weight:600;color:var(--acc)}
+@media(max-width:600px){main{padding:8px;gap:8px}section{padding:12px}input,select,button,textarea{font-size:16px!important;min-height:44px}.row{grid-template-columns:1fr!important}h1{font-size:20px}}
+#sheet{display:none}
+@media print{:root{--ink:#000!important;--glass:#dceef4!important;--card:#fff!important;--bg:#fff!important;color-scheme:light!important}main{display:none}#sheet{display:block;padding:10mm;color:#000}#sheet svg{max-height:90mm}#sheet pre{white-space:pre-wrap;font:12pt/1.4 sans-serif}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0b6e8a">
+</head>
+<body>
+<main>
+<h1>Конструктор пластиковых окон</h1>
+<section>
+<label>Изделие<select id="prod"><option value="0">Окно</option><option value="1">Дверь</option></select></label>
+<div id="door" hidden>
+<label>Дверь открывается<select id="dir"><option>Внутрь</option><option>Наружу</option></select></label>
+<label>Низ двери<select id="low"><option value="0">Стекло</option><option value="1">Сэндвич-панель</option></select></label>
+</div>
+<div class="row">
+<label>Ширина проёма, мм<input id="w" type="number" value="1400" min="400" max="4000" step="10"></label>
+<label>Высота проёма, мм<input id="h" type="number" value="1400" min="400" max="3000" step="10"></label>
+</div>
+<label>Тип проёма<select id="qt"><option value="0">Без четверти (прямой)</option><option value="1">С четвертью</option></select></label>
+<div class="row" style="grid-template-columns:1fr 1fr 1fr;align-items:end">
+<label>С каждого боку, мм<input id="gs" type="text" value="-20"></label>
+<label>Сверху, мм<input id="gt" type="text" value="-20"></label>
+<label>Снизу, мм<input id="gb" type="text" value="-50"></label>
+</div>
+<p style="color:var(--mut);margin:0 0 10px">Минус — вычесть из проёма, плюс — добавить (заход за четверть). Снизу учтён подставочный профиль.</p>
+<div class="row">
+<label>Секций<select id="n"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+<label>Фрамуга сверху, мм (0 — нет)<input id="t" type="number" value="0" min="0" step="10"></label>
+</div>
+<div id="types" class="row"></div>
+<label>Профиль Exprof<select id="prof"><option>Exprof, систему подберёт контора</option><option>Exprof Practica (58 мм)</option><option>Exprof Profecta (70 мм)</option><option>Exprof Experta (70 мм)</option><option>Exprof Suprema (70 мм)</option><option>Эконом-профиль Exprof</option><option>Дверной профиль Exprof</option></select></label>
+<label>Цвет профиля<select id="color"><option value="#f4f6f7">Белый</option><option value="#8a5a34">Золотой дуб</option><option value="#4a2f27">Тёмный дуб</option><option value="#3b4247">Антрацит</option></select></label>
+<div class="row">
+<label>Количество окон, шт.<input id="q" type="number" value="1" min="1"></label>
+<label>Толщина стеклопакета<select id="gl"><option>На усмотрение конторы</option><option>24 мм</option><option>32 мм</option><option>36 мм</option><option>40 мм</option><option>42 мм</option></select></label>
+<label>Москитная сетка<select id="net"><option>Не нужна</option><option>Нужна</option></select></label>
+<label>Подоконник и отлив<select id="sill"><option>Не нужны</option><option>Нужен подоконник</option><option>Нужен отлив</option><option>Нужны оба</option></select></label>
+</div>
+<label>Фурнитура<select id="fur"><option value="">На усмотрение конторы</option><option>Roto</option><option>Maco</option><option>Siegenia</option><option>Vorne</option><option>Winkhaus</option><option>GU (Gretsch-Unitas)</option><option>Axor</option><option>Internika</option><option>Futuruss</option><option>Elementis</option><option>Endow</option><option>Kale</option><option>Accado</option></select></label>
+<label>Примечание (адрес, телефон, пожелания)<input id="note"></label>
+</section>
+<section>
+<svg id="draw" role="img" aria-label="Чертёж окна"></svg>
+<dl id="out"></dl>
+<button id="add" type="button" style="width:100%;margin-top:12px;padding:10px;font:inherit;border:1px solid var(--acc);border-radius:5px;background:var(--card);color:var(--acc);cursor:pointer">Добавить изделие в заявку</button>
+<div id="list" aria-live="polite"></div>
+<button id="copy" type="button" style="width:100%;margin-top:12px;padding:10px;font:inherit;border:0;border-radius:5px;background:var(--acc);color:var(--card);cursor:pointer">Скопировать заявку</button>
+<textarea id="txt" readonly rows="12" hidden style="width:100%;margin-top:10px;font:inherit;background:var(--card);color:var(--ink)"></textarea>
+</section>
+</main>
+<div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id);
+const KINDS=["Глухая","Поворотная, петли слева","Поворотная, петли справа","Поворотно-откидная, петли слева","Поворотно-откидная, петли справа","Откидная"];
+let kinds=[0,4,0,0];
+const num=(id,a,b)=>Math.min(b,Math.max(a,+$(id).value||0));
+const gap=id=>+$(id).value||0;
+function size(){
+  return [Math.max(400,num("w",400,4000)+2*gap("gs")),Math.max(400,num("h",400,3000)+gap("gt")+gap("gb"))];
+}
+function selects(){
+  $("types").innerHTML="";
+  for(let i=0;i<+$("n").value;i++){
+    const l=document.createElement("label");l.textContent="Секция "+(i+1);
+    const s=document.createElement("select");
+    KINDS.forEach((k,j)=>{if($("prod").value!=="1"||j<3)s.add(new Option(k,j))});
+    s.value=kinds[i];s.onchange=()=>{kinds[i]=+s.value;render()};
+    l.append(s);$("types").append(l);
+  }
+}
+const rect=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#56666e" stroke-width="5"/>`;
+function render(){
+  const [W,H]=size(),n=+$("n").value;
+  let T=num("t",0,H-400);if(T>0&&T<250)T=250;
+  const F=70,S=60,c=$("color").value,sw=(W-2*F-(n-1)*F)/n;
+  const top=T?T+F:F,sh=H-top-F;
+  const door=$("prod").value==="1";
+  let g=rect(0,0,W,H,c),glass=[],opened=0;
+  const pane=(x,y,w,h)=>{g+=rect(x,y,w,h,"var(--glass)");glass.push([Math.round(w),Math.round(h)])};
+  if(T)pane(F,F,W-2*F,T-F);
+  for(let i=0;i<n;i++){
+    const x=F+i*(sw+F),k=kinds[i];
+    if(!k){pane(x,top,sw,sh);continue}
+    opened++;
+    g+=rect(x,top,sw,sh,c);
+    const a=x+S,b=top+S,w=sw-2*S,h=sh-2*S;
+    pane(a,b,w,h);
+    if(door&&$("low").value==="1")g+=rect(a,b+h*.55,w,h*.45,c);    const path=d=>g+=`<path d="${d}" fill="none" stroke="#56666e" stroke-width="6" stroke-dasharray="30 18"/>`;
+    const left=k==1||k==3, right=k==2||k==4;
+    if(left)path(`M${a} ${b}L${a+w} ${b+h/2}L${a} ${b+h}`);
+    if(right)path(`M${a+w} ${b}L${a} ${b+h/2}L${a+w} ${b+h}`);
+    if(k>=3)path(`M${a} ${b+h}L${a+w/2} ${b}L${a+w} ${b+h}`);
+    const hx=k==5?x+sw/2-50:(left?x+sw-S/2-12:x+S/2-12), hy=k==5?top+S/2-12:door?Math.max(top+S,H-1050):top+sh/2-50;
+    g+=rect(hx,hy,k==5?100:24,k==5?24:100,"#aab4b9");
+  }
+  if(door)g+=rect(0,H-30,W,30,"#aab4b9");
+  const d=$("draw"),fs=Math.max(W,H)/22;
+  d.setAttribute("viewBox",`-10 -10 ${W+fs*2+20} ${H+fs*2+20}`);
+  d.innerHTML=g+`<g fill="var(--ink)" font-size="${fs}" text-anchor="middle"><text x="${W/2}" y="${H+fs*1.4}">${W} мм</text><text transform="translate(${W+fs*1.4} ${H/2}) rotate(-90)">${H} мм</text></g>`;
+  const area=W*H/1e6;
+  $("txt").hidden=true;$("copy").textContent="Скопировать заявку";
+  const warn=sw>900&&opened?"<dt>Внимание</dt><dd>широкая створка, уточните у производителя</dd>":sw<350?"<dt>Внимание</dt><dd>секции слишком узкие</dd>":"";
+  $("out").innerHTML=`<dt>Размер готового изделия</dt><dd class="sum">${W} × ${H} мм</dd><dt>Площадь</dt><dd>${area.toFixed(2)} м²</dd><dt>Периметр рамы</dt><dd>${(2*(W+H)/1000).toFixed(2)} м</dd>`+warn;
+}
+$("n").addEventListener("change",()=>{selects();render()});
+document.querySelectorAll("input,#color").forEach(e=>e.addEventListener("input",render));
+const sel=id=>$(id).options[$(id).selectedIndex].text;
+function itemText(){
+  const n=+$("n").value,[W,H]=size();
+  let T=num("t",0,H-400);if(T>0&&T<250)T=250;
+  return [`Изделие: ${sel("prod")}`,
+    $("prod").value==="1"?`Дверь открывается: ${sel("dir").toLowerCase()}; низ: ${sel("low").toLowerCase()}; с порогом`:"",
+    `Размер проёма (ширина × высота): ${num("w",400,4000)} × ${num("h",400,3000)} мм, ${sel("qt").toLowerCase()}`,
+    `Размер изделия (предварительно): ${W} × ${H} мм`,
+    `Количество: ${$("q").value||1} шт.`,
+    `Секций: ${n}`,
+    ...kinds.slice(0,n).map((k,i)=>`  Секция ${i+1} (слева направо): ${KINDS[k]}`),
+    `Фрамуга сверху: ${T?T+" мм, глухая":"нет"}`,
+    `Профиль: ${sel("prof")}`,
+    `Цвет профиля: ${sel("color")}`,
+    `Толщина стеклопакета: ${sel("gl")}`,
+    `Фурнитура: ${$("fur").value.trim()||"на усмотрение конторы"}`,
+    `Москитная сетка: ${sel("net")}`,
+    `Подоконник и отлив: ${sel("sill")}`,
+    ].filter(Boolean).join("\n");
+}
+const items=[];
+const current=()=>({text:itemText(),svg:$("draw").outerHTML.replace('id="draw"','')});
+const all=()=>items.length?items:[current()];
+const head="Здравствуйте! Прошу рассчитать стоимость изделий из ПВХ.";
+const tail=()=>($("note").value?`Примечание: ${$("note").value}\n`:"")+"Вид на чертежах: изнутри помещения.";
+const fullText=()=>[head,...all().map((it,i)=>`\n№ ${i+1}\n${it.text}`),"",tail()].join("\n");
+function showList(){
+  const box=$("list");box.innerHTML="";
+  items.forEach((it,i)=>{
+    const p=document.createElement("p"),x=document.createElement("button");
+    const lines=it.text.split("\n"),size=lines.find(l=>l.startsWith("Размер изделия")).split(": ")[1];
+    p.textContent=`№ ${i+1}: ${lines[0].split(": ")[1]}, ${size} `;
+    x.type="button";x.textContent="Удалить";
+    x.onclick=()=>{items.splice(i,1);showList();render()};
+    p.append(x);box.append(p);
+  });
+}
+$("add").onclick=()=>{items.push(current());showList();render()};
+$("copy").onclick=async()=>{
+  const t=$("txt");t.value=fullText();t.hidden=false;t.select();
+  try{await navigator.clipboard.writeText(t.value);$("copy").textContent="Заявка скопирована"}
+  catch(e){$("copy").textContent="Нажмите Ctrl+C, чтобы скопировать"}
+};
+document.querySelectorAll("#fur,#prof,#gl,#net,#sill").forEach(e=>e.addEventListener("input",render));
+$("qt").addEventListener("change",()=>{
+  const q=$("qt").value==="1";
+  $("gs").value=$("gt").value=q?20:-20;$("gb").value=-50;render();
+});
+$("prod").addEventListener("change",()=>{
+  const d=$("prod").value==="1";
+  $("door").hidden=!d;
+  $("w").value=d?900:1400;$("h").value=d?2100:1400;$("t").value=0;
+  $("n").value=d?1:2;kinds=d?[1,2,0,0]:[0,4,0,0];
+  $("prof").selectedIndex=d?$("prof").options.length-1:0;
+  selects();render();
+});
+document.querySelectorAll("#low,#dir").forEach(e=>e.addEventListener("input",render));
+const fillSheet=()=>{
+  const sheet=$("sheet");sheet.innerHTML="<h2>Заявка на расчёт</h2>";
+  all().forEach((it,i)=>{
+    const d=document.createElement("div");d.style.breakInside="avoid";
+    d.innerHTML=`<h3>№ ${i+1}</h3>${it.svg}<pre></pre>`;
+    d.querySelector("pre").textContent=it.text;sheet.append(d);
+  });
+  const e=document.createElement("pre");e.textContent=tail();sheet.append(e);
+};
+window.addEventListener("beforeprint",fillSheet);
+if(location.protocol==="file:"||location.protocol==="content:"||location.hostname.endsWith(".github.io")){
+  const b=$("copy").cloneNode();b.id="pdf";b.textContent="Сохранить в PDF";
+  b.onclick=()=>{fillSheet();window.print()};
+  $("copy").after(b);
+}
+selects();render();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
